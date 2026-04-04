@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeroParallax } from "./components/HeroParallax";
 import { site } from "./site-config";
 
 const nav = [
@@ -68,26 +69,12 @@ export default function Home() {
       </header>
 
       <div id="top" className="flex min-h-0 flex-col">
-        <div className="relative isolate min-h-[min(72vh,520px)] w-full overflow-hidden bg-zinc-900">
-          <Image
-            src={site.coverImages[0]?.src ?? "/DSC01098.JPEG"}
-            alt={site.coverImages[0]?.alt ?? `${site.name} — cover photo`}
-            fill
-            priority
-            className="object-cover opacity-95"
-            sizes="100vw"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/20"
-            aria-hidden
-          />
-          <div className="absolute inset-0 flex flex-col justify-end pb-12 pl-6 pr-6 pt-24 sm:pl-12 sm:pr-12">
-            <p className="max-w-xl font-serif text-4xl font-medium leading-tight tracking-tight text-white sm:text-5xl">
-              {site.name}
-            </p>
-            <p className="mt-3 max-w-md text-lg text-white/85">{site.tagline}</p>
-          </div>
-        </div>
+        <HeroParallax
+          src={site.coverImages[0]?.src ?? "/DSC01098.JPEG"}
+          alt={site.coverImages[0]?.alt ?? `${site.name} — cover photo`}
+          name={site.name}
+          tagline={site.tagline}
+        />
 
         <main className="flex-1 bg-[var(--background)]">
           <Section id="bio" title="About" eyebrow="Bio">
@@ -104,34 +91,21 @@ export default function Home() {
           <Section id="press" title="Articles &amp; press" eyebrow="In the news">
             <ul className="space-y-6">
               {site.publications.map((pub) => (
-                <li key={`${pub.title}-${pub.outlet}`}>
-                  {pub.url && pub.url !== "#press" ? (
-                    <a
-                      href={pub.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group block rounded-lg border border-black/10 bg-black/[0.02] p-5 transition-colors hover:border-amber-900/30 hover:bg-amber-950/[0.06] dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-amber-200/25"
-                    >
-                      <span className="font-medium text-foreground group-hover:underline">
-                        {pub.title}
-                      </span>
-                      <span className="mt-2 block text-sm text-foreground/65">
-                        {pub.outlet}
-                        {pub.date ? ` · ${pub.date}` : ""}
-                      </span>
-                    </a>
-                  ) : (
-                    <div className="rounded-lg border border-dashed border-black/15 p-5 dark:border-white/15">
-                      <span className="font-medium text-foreground">{pub.title}</span>
-                      <span className="mt-2 block text-sm text-foreground/65">
-                        {pub.outlet}
-                        {pub.date ? ` · ${pub.date}` : ""}
-                      </span>
-                      <p className="mt-3 text-sm text-foreground/55">
-                        Add a URL in site-config when you have a live link.
-                      </p>
-                    </div>
-                  )}
+                <li key={pub.url}>
+                  <a
+                    href={pub.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block rounded-xl border border-black/10 bg-black/[0.02] p-5 transition-colors hover:border-amber-900/30 hover:bg-amber-950/[0.06] dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-amber-200/25"
+                  >
+                    <span className="font-medium text-foreground group-hover:underline">
+                      {pub.title}
+                    </span>
+                    <span className="mt-2 block text-sm text-foreground/65">
+                      {pub.outlet}
+                      {pub.date ? ` · ${pub.date}` : ""}
+                    </span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -158,10 +132,10 @@ export default function Home() {
             </div>
           </Section>
 
-          <Section id="videos" title="Video" eyebrow="YouTube">
+          <Section id="videos" title="Video" eyebrow="Clips">
             {site.videos.length === 0 ? (
               <p className="text-foreground/75">
-                Add YouTube video IDs and titles to the{" "}
+                Add entries to the{" "}
                 <code className="rounded bg-black/5 px-1.5 py-0.5 text-sm dark:bg-white/10">
                   videos
                 </code>{" "}
@@ -169,25 +143,32 @@ export default function Home() {
                 <code className="rounded bg-black/5 px-1.5 py-0.5 text-sm dark:bg-white/10">
                   site-config.ts
                 </code>
-                . Each embed uses the <span className="font-mono text-sm">id</span> from{" "}
-                <span className="font-mono text-sm">youtube.com/watch?v=…</span>
+                : a YouTube <span className="font-mono text-sm">id</span> (
+                <span className="font-mono text-sm">youtube.com/watch?v=…</span>) or an{" "}
+                <span className="font-mono text-sm">embedUrl</span> for other players (e.g. Google
+                Drive preview).
               </p>
             ) : (
               <ul className="space-y-10">
-                {site.videos.map((v) => (
-                  <li key={v.id}>
-                    <p className="mb-3 font-medium text-foreground">{v.title}</p>
-                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-black/10 bg-black dark:border-white/10">
-                      <iframe
-                        title={v.title}
-                        src={`https://www.youtube.com/embed/${v.id}`}
-                        className="absolute inset-0 h-full w-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                      />
-                    </div>
-                  </li>
-                ))}
+                {site.videos.map((v) => {
+                  const src =
+                    "embedUrl" in v ? v.embedUrl : `https://www.youtube.com/embed/${v.id}`;
+                  const key = "embedUrl" in v ? v.embedUrl : v.id;
+                  return (
+                    <li key={key}>
+                      <p className="mb-3 font-medium text-foreground">{v.title}</p>
+                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-black/10 bg-black dark:border-white/10">
+                        <iframe
+                          title={v.title}
+                          src={src}
+                          className="absolute inset-0 h-full w-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          allowFullScreen
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </Section>
