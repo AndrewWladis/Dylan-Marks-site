@@ -70,8 +70,8 @@ export default function Home() {
 
       <div id="top" className="flex min-h-0 flex-col">
         <HeroParallax
-          src={site.coverImages[0]?.src ?? "/DSC01098.JPEG"}
-          alt={site.coverImages[0]?.alt ?? `${site.name} — cover photo`}
+          src={site.coverImages[2]?.src}
+          alt={site.coverImages[2]?.alt ?? `${site.name} — cover photo`}
           name={site.name}
           tagline={site.tagline}
         />
